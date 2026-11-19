@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CLRS SHOP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0c0b10; --panel:#16141d; --panel2:#1d1a27; --line:#2b2738;
+  --text:#ece9f5; --muted:#9a95ad; --accent:#b79cff; --accent2:#7c5cff; --ok:#4ade80;
+}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;line-height:1.5;
+  background-image:radial-gradient(900px 400px at 80% -10%,rgba(124,92,255,.18),transparent 60%)}
+.fraktur{font-family:'UnifrakturMaguntia','Old English Text MT',serif;font-weight:400}
+header{position:sticky;top:0;z-index:20;display:flex;justify-content:space-between;align-items:center;
+  padding:14px 6vw;background:rgba(12,11,16,.8);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.logo{font-size:2rem;letter-spacing:.5px}
+.logo span{color:var(--accent)}
+header a{color:var(--muted);text-decoration:none;font-size:.9rem}
+.hero{padding:9vh 6vw 4vh;max-width:1200px;margin:auto}
+.hero h1{font-size:clamp(3rem,10vw,7rem);line-height:1}
+.hero p{color:var(--muted);max-width:48ch;margin-top:14px}
+.tabs{display:flex;gap:10px;flex-wrap:wrap;max-width:1200px;margin:24px auto 0;padding:0 6vw}
+.tab{background:var(--panel);color:var(--muted);border:1px solid var(--line);padding:10px 20px;border-radius:999px;
+  cursor:pointer;font:500 .95rem Inter;transition:.2s}
+.tab:hover{color:var(--text)}
+.tab.on{background:var(--accent2);border-color:var(--accent2);color:#fff}
+.search{margin-left:auto;background:var(--panel);border:1px solid var(--line);color:var(--text);padding:10px 16px;border-radius:999px;font:inherit;min-width:200px}
+main{max-width:1200px;margin:0 auto;padding:28px 6vw 80px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:20px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;transition:.2s}
+.card:hover{border-color:var(--accent2);transform:translateY(-3px)}
+.pic{aspect-ratio:4/3;background:linear-gradient(135deg,#241f35,#15121e);display:grid;place-items:center;color:var(--muted);overflow:hidden}
+.pic img{width:100%;height:100%;object-fit:cover;display:block}
+.body{padding:16px;display:flex;flex-direction:column;gap:6px;flex:1}
+.name{font-size:1.1rem;font-weight:600}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.price{color:var(--accent);font-weight:600;font-size:1.1rem}
+.brand{color:var(--muted);font-size:.8rem}
+.brand b{color:var(--text)}
+.desc{color:var(--muted);font-size:.88rem;flex:1}
+.tag{align-self:flex-start;font-size:.75rem;color:var(--accent);background:rgba(183,156,255,.12);padding:3px 10px;border-radius:999px}
+.btn{background:var(--accent2);color:#fff;border:0;border-radius:12px;padding:12px;font:600 .95rem Inter;cursor:pointer;margin-top:8px;transition:.2s}
+.btn:hover{background:#6a49f0}
+.empty{color:var(--muted);padding:40px 0}
+footer{border-top:1px solid var(--line);padding:30px 6vw;color:var(--muted);text-align:center;font-size:.85rem}
+
+/* buy modal */
+.overlay{position:fixed;inset:0;background:rgba(5,4,8,.75);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
+.overlay.open{display:flex}
+.modal{background:var(--panel);border:1px solid var(--line);border-radius:22px;width:min(960px,100%);max-height:92vh;overflow:auto;display:grid;grid-template-columns:1fr 1fr;animation:pop .22s ease}
+@keyframes pop{from{transform:scale(.96);opacity:0}to{transform:none;opacity:1}}
+.m-left{background:#100e17;display:flex;flex-direction:column;border-right:1px solid var(--line)}
+.m-left .pic{aspect-ratio:auto;flex:1;min-height:280px}
+.m-info{padding:16px 20px;border-top:1px solid var(--line)}
+.m-right{padding:24px;display:flex;flex-direction:column;gap:10px;position:relative}
+.m-right h3{font-size:1.9rem}
+label{font-size:.82rem;color:var(--muted);display:block;margin-bottom:4px}
+input,select{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:11px 13px;border-radius:10px;font:inherit}
+input:focus,select:focus,.search:focus{outline:2px solid var(--accent2);outline-offset:1px}
+.cust{border-top:1px dashed var(--line);padding-top:12px;margin-top:4px}
+.cust h4{font-size:1rem}
+.cust small{color:var(--muted);display:block;margin-bottom:10px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.x{position:absolute;top:14px;right:16px;background:none;border:0;color:var(--muted);font-size:1.6rem;cursor:pointer}
+.err{color:#ff7a8a;font-size:.85rem;min-height:1.2em}
+
+/* success warning */
+.warn{display:none;position:absolute;inset:0;background:var(--panel);z-index:5;padding:36px;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:14px}
+.warn.show{display:flex}
+.warn .ic{width:64px;height:64px;border-radius:50%;background:rgba(74,222,128,.12);color:var(--ok);display:grid;place-items:center;font-size:2rem}
+.warn h3{font-size:2rem}
+.warn p{color:var(--muted);max-width:34ch}
+
+/* admin */
+.admin{background:var(--panel);border:1px dashed var(--accent2);border-radius:18px;padding:20px;margin-bottom:28px;display:none}
+.admin.show{display:block}
+.admin form{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:12px}
+.admin .full{grid-column:1/-1}
+
+@media(max-width:760px){
+  .modal{grid-template-columns:1fr}
+  .m-left{border-right:0;border-bottom:1px solid var(--line)}
+  .m-left .pic{min-height:200px}
+  .search{margin-left:0;width:100%}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo fraktur">CLRS <span>SHOP</span></div>
+  <a href="#shop">Browse items</a>
+</header>
+
+<section class="hero">
+  <h1 class="fraktur">CLRS SHOP</h1>
+  <p>Roblox guns, maps and cars made by CLRS. Pick an item, fill in your Discord, and we’ll message you.</p>
+</section>
+
+<div class="tabs" id="tabs"></div>
+
+<main id="shop">
+  <!-- ADMIN PANEL (only shows when you open  yoursite.github.io/?admin ) -->
+  <div class="admin" id="admin">
+    <h3 class="fraktur" style="font-size:1.6rem">Add a new item</h3>
+    <form id="addForm">
+      <div><label>Category</label>
+        <select name="cat"><option value="guns">Guns</option><option value="map">Map</option><option value="car">Car</option></select></div>
+      <div><label>Name</label><input name="name" required></div>
+      <div><label>Price</label><input name="price" placeholder="$5 / 100 Robux" required></div>
+      <div><label>Picture link (e.g. images/gun1.png)</label><input name="img"></div>
+      <div><label>Item tag</label><input name="tag" placeholder="gun1"></div>
+      <div class="full"><label>Description</label><input name="desc"></div>
+      <div class="full"><button class="btn" type="submit">Add item</button></div>
+    </form>
+    <p style="color:var(--muted);font-size:.82rem;margin-top:12px">Items added here are saved in this browser only. To make them show for everyone, click “Copy code” and paste it into the <code>ITEMS</code> list in index.html.</p>
+    <button class="btn" id="copyCode" style="margin-top:8px;padding:9px 16px" type="button">Copy code</button>
+  </div>
+
+  <div class="grid" id="grid"></div>
+</main>
+
+<footer><span class="fraktur" style="font-size:1.3rem">CLRS crew</span> &nbsp;·&nbsp; All items are Roblox files.</footer>
+
+<!-- BUY POPUP -->
+<div class="overlay" id="overlay">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <div class="m-left">
+      <div class="pic" id="mPic"></div>
+      <div class="m-info">
+        <div class="name" id="mName"></div>
+        <div class="meta"><span class="price" id="mPrice"></span><span class="tag" id="mTag"></span></div>
+        <div class="brand">Brand: <b>CLRS</b></div>
+      </div>
+    </div>
+    <div class="m-right">
+      <button class="x" id="close" aria-label="Close">×</button>
+      <h3 class="fraktur" id="mTitle">Checkout</h3>
+      <div><label>Discord username</label><input id="dUser" placeholder="username" autocomplete="off"></div>
+      <div><label>Discord user ID</label><input id="dId" placeholder="123456789012345678" inputmode="numeric" autocomplete="off"></div>
+      <div class="cust">
+        <h4>Customize?</h4>
+        <small>If you don’t want to customize, don’t type anything.</small>
+        <div class="two">
+          <div><label>Change color</label><input id="cColor" placeholder="e.g. red"></div>
+          <div><label>Add name tag</label><input id="cTag" placeholder="your name"></div>
+          <div><label>Change effects</label><input id="cEff" placeholder="e.g. blue sparks"></div>
+          <div><label>Remove effects</label><input id="cRem" placeholder="e.g. smoke"></div>
+        </div>
+      </div>
+      <div class="err" id="err"></div>
+      <button class="btn" id="finalBuy">Buy now</button>
+
+      <div class="warn" id="warn">
+        <div class="ic">✓</div>
+        <h3 class="fraktur">Thank you!</h3>
+        <p>Ty for purchasing in CLRS crew shop. We will message you on Discord.</p>
+        <button class="btn" id="done" style="width:160px">Done</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   ADD YOUR ITEMS HERE — copy one line and change it.
+   cat: "guns" | "map" | "car"
+   img: link to the picture (e.g. "images/gun1.png") or leave ""
+   Brand is always CLRS.
+   ========================================================= */
+const ITEMS = [
+  { cat:"guns", name:"Example Gun",  price:"$5",  img:"", desc:"Roblox gun file with custom effects.",  tag:"gun1" },
+  { cat:"map",  name:"Example Map",  price:"$15", img:"", desc:"Roblox map file, ready to publish.",     tag:"map1" },
+  { cat:"car",  name:"Example Car",  price:"$10", img:"", desc:"Roblox car file with working lights.",   tag:"car1" }
+];
+
+/* Optional: paste a Discord webhook URL so orders are sent to a channel in your server.
+   Leave "" to skip. (Note: anyone can see this URL on a public GitHub repo.) */
+const WEBHOOK = "";
+
+const CATS = [["all","All"],["guns","Guns"],["map","Map"],["car","Car"]];
+let cat = "all", q = "", current = null;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function saved(){ try{ return JSON.parse(localStorage.getItem("clrsItems")||"[]"); }catch(e){ return []; } }
+function all(){ return [...ITEMS, ...saved()]; }
+
+function picHTML(it){
+  return it.img ? `<img src="${esc(it.img)}" alt="${esc(it.name)}" onerror="this.replaceWith(document.createTextNode('No picture'))">` : "No picture";
+}
+
+function renderTabs(){
+  $("tabs").innerHTML = CATS.map(([k,l]) => `<button class="tab ${k===cat?'on':''}" data-k="${k}">${l}</button>`).join("")
+    + `<input class="search" id="search" placeholder="Search name or tag" value="${esc(q)}">`;
+  document.querySelectorAll(".tab").forEach(b => b.onclick = () => { cat = b.dataset.k; renderTabs(); renderGrid(); });
+  $("search").oninput = e => { q = e.target.value.toLowerCase(); renderGrid(); };
+}
+
+function renderGrid(){
+  const list = all().map((it,i)=>({...it,i})).filter(it =>
+    (cat==="all" || it.cat===cat) &&
+    (!q || (it.name+" "+it.tag).toLowerCase().includes(q)));
+  $("grid").innerHTML = list.length ? list.map(it => `
+    <article class="card">
+      <div class="pic">${picHTML(it)}</div>
+      <div class="body">
+        <div class="meta"><span class="name">${esc(it.name)}</span><span class="price">${esc(it.price)}</span></div>
+        <div class="brand">Brand: <b>CLRS</b></div>
+        <p class="desc">${esc(it.desc)}</p>
+        <span class="tag">${esc(it.tag)}</span>
+        <button class="btn" data-i="${it.i}">Buy</button>
+      </div>
+    </article>`).join("") : `<p class="empty">No items found.</p>`;
+  document.querySelectorAll(".card .btn").forEach(b => b.onclick = () => openBuy(all()[b.dataset.i]));
+}
+
+function openBuy(it){
+  current = it;
+  $("mPic").innerHTML = picHTML(it);
+  $("mName").textContent = it.name;
+  $("mPrice").textContent = it.price;
+  $("mTag").textContent = it.tag;
+  ["dUser","dId","cColor","cTag","cEff","cRem"].forEach(id => $(id).value = "");
+  $("err").textContent = ""; $("warn").classList.remove("show");
+  $("overlay").classList.add("open");
+  $("dUser").focus();
+}
+function closeBuy(){ $("overlay").classList.remove("open"); }
+$("close").onclick = closeBuy; $("done").onclick = closeBuy;
+$("overlay").onclick = e => { if(e.target.id==="overlay") closeBuy(); };
+document.addEventListener("keydown", e => { if(e.key==="Escape") closeBuy(); });
+
+$("finalBuy").onclick = async () => {
+  const user = $("dUser").value.trim(), id = $("dId").value.trim();
+  if(!user){ $("err").textContent = "Enter your Discord username."; return; }
+  if(!/^\d{17,20}$/.test(id)){ $("err").textContent = "Discord user ID must be 17–20 numbers."; return; }
+  $("err").textContent = "";
+  const order = {
+    item: current.name, tag: current.tag, price: current.price, brand: "CLRS",
+    discordUser: user, discordId: id,
+    color: $("cColor").value.trim() || "none", nameTag: $("cTag").value.trim() || "none",
+    addEffects: $("cEff").value.trim() || "none", removeEffects: $("cRem").value.trim() || "none"
+  };
+  if(WEBHOOK){
+    try{
+      await fetch(WEBHOOK,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({
+        content:`**New order — ${order.item}** (${order.tag}) ${order.price}\nDiscord: ${order.discordUser} (<@${order.discordId}>)\nColor: ${order.color}\nName tag: ${order.nameTag}\nAdd effects: ${order.addEffects}\nRemove effects: ${order.removeEffects}`})});
+    }catch(e){}
+  }
+  $("warn").classList.add("show");
+};
+
+/* admin */
+if(location.search.includes("admin")){
+  $("admin").classList.add("show");
+  $("addForm").onsubmit = e => {
+    e.preventDefault();
+    const f = Object.fromEntries(new FormData(e.target));
+    const list = saved(); list.push(f);
+    localStorage.setItem("clrsItems", JSON.stringify(list));
+    e.target.reset(); renderGrid();
+  };
+  $("copyCode").onclick = () => {
+    const code = saved().map(i => "  "+JSON.stringify(i)+",").join("\n");
+    navigator.clipboard.writeText(code).then(()=>{ $("copyCode").textContent="Copied!"; });
+  };
+}
+
+renderTabs(); renderGrid();
+</script>
+</body>
+</html>
